@@ -1,0 +1,1045 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg: #10161d;
+    --panel: #1a232d;
+    --panel-2: #212c38;
+    --line: #2c3946;
+    --text: #e7ecf1;
+    --text-dim: #90a0ae;
+    --amber: #e2a23b;
+    --amber-dim: #4a3a1d;
+    --teal: #4fb3a0;
+    --teal-dim: #17322c;
+    --blue: #6b8cbf;
+    --blue-dim: #1c2735;
+    --red: #d9695f;
+    --mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif; font-size:14px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{max-width:720px;margin:0 auto;padding-bottom:90px;}
+  header.top{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    border-bottom:1px solid var(--line); padding:14px 16px 10px;
+  }
+  .eyebrow{
+    font-family:'Barlow Condensed',sans-serif; text-transform:uppercase;
+    letter-spacing:.14em; font-size:11px; color:var(--amber); font-weight:600;
+  }
+  h1{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:26px;
+    margin:2px 0 2px; letter-spacing:.01em;
+  }
+  .sub{color:var(--text-dim); font-size:12.5px;}
+  .sub input{
+    background:none;border:none;color:var(--text-dim);font-size:12.5px;
+    font-family:inherit; padding:0; border-bottom:1px dashed transparent;
+  }
+  .sub input:focus{outline:none;border-bottom:1px dashed var(--amber); color:var(--text);}
+
+  nav.tabs{
+    display:flex; gap:2px; overflow-x:auto; padding:10px 12px 0;
+    background:var(--bg); border-bottom:1px solid var(--line);
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    flex:0 0 auto; background:none; border:none; color:var(--text-dim);
+    font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:600;
+    letter-spacing:.02em; padding:8px 12px 10px; border-bottom:2px solid transparent;
+    cursor:pointer;
+  }
+  nav.tabs button.active{color:var(--amber); border-bottom-color:var(--amber);}
+  nav.tabs button .n{
+    display:inline-block; margin-left:5px; background:var(--panel-2); color:var(--text-dim);
+    border-radius:8px; padding:0 6px; font-size:11px; font-family:'Inter',sans-serif; font-weight:600;
+  }
+
+  main{padding:14px 14px 10px;}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px; margin-bottom:12px;
+  }
+  .panel h2{
+    font-family:'Barlow Condensed',sans-serif; font-size:18px; margin:0 0 10px;
+    letter-spacing:.02em; color:var(--text);
+  }
+  .panel h2 small{color:var(--text-dim); font-weight:500; font-size:12px; margin-left:6px;}
+
+  /* Summary stat row */
+  .stat-row{display:flex; gap:10px; margin-bottom:12px;}
+  .stat{
+    flex:1; background:var(--panel-2); border-radius:8px; padding:10px 12px;
+    border:1px solid var(--line);
+  }
+  .stat .v{font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:700; line-height:1;}
+  .stat .l{color:var(--text-dim); font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-top:4px;}
+  .stat.teal .v{color:var(--teal);} .stat.blue .v{color:var(--blue);} .stat.amber .v{color:var(--amber);}
+
+  svg.chart{width:100%; height:120px; display:block;}
+  .chart-caption{color:var(--text-dim); font-size:11px; margin-top:6px; display:flex; justify-content:space-between;}
+
+  table.mini{width:100%; border-collapse:collapse; font-size:12.5px;}
+  table.mini th{
+    text-align:left; color:var(--text-dim); font-weight:600; font-size:10.5px;
+    text-transform:uppercase; letter-spacing:.06em; padding:4px 6px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--panel);
+  }
+  table.mini td{padding:5px 6px; border-bottom:1px solid var(--line); font-family:var(--mono); white-space:nowrap;}
+  .scroll-x{overflow-x:auto; margin:0 -14px; padding:0 14px;}
+
+  /* Resource cards */
+  .res-card{
+    background:var(--panel-2); border:1px solid var(--line); border-radius:9px;
+    margin-bottom:9px; overflow:hidden;
+  }
+  .res-head{
+    display:flex; align-items:center; gap:10px; padding:11px 12px; cursor:pointer;
+  }
+  .res-head .id{font-family:var(--mono); font-size:11px; color:var(--text-dim); flex:0 0 auto;}
+  .res-head .name{font-weight:600; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .badge{
+    font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+    padding:3px 7px; border-radius:20px; flex:0 0 auto;
+  }
+  .badge.personnel{background:var(--teal-dim); color:var(--teal);}
+  .badge.equipment{background:var(--blue-dim); color:var(--blue);}
+  .badge.status{background:var(--amber-dim); color:var(--amber);}
+  .chev{color:var(--text-dim); transition:transform .15s; flex:0 0 auto;}
+  .res-card.open .chev{transform:rotate(90deg);}
+
+  .glide{padding:0 12px 10px; display:flex; align-items:center; gap:8px;}
+  .glide-track{
+    flex:1; height:6px; background:var(--line); border-radius:4px; position:relative; overflow:hidden;
+  }
+  .glide-fill{position:absolute; top:0; bottom:0; background:var(--teal); border-radius:4px;}
+  .glide-fill.equipment{background:var(--blue);}
+  .glide-label{font-family:var(--mono); font-size:10.5px; color:var(--text-dim); flex:0 0 auto;}
+
+  .reminder{
+    margin:0 12px 10px; padding:8px 10px; background:var(--amber-dim); color:var(--amber);
+    border-radius:7px; font-size:12px; font-weight:600; display:flex; gap:6px; align-items:flex-start;
+  }
+
+  .res-body{padding:2px 12px 14px; border-top:1px solid var(--line); display:none;}
+  .res-card.open .res-body{display:block;}
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:12px;}
+  .field-grid .full{grid-column:1/-1;}
+  label{display:block; font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px;}
+  input, select{
+    width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text);
+    border-radius:6px; padding:7px 8px; font-size:13.5px; font-family:'Inter',sans-serif;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--amber);}
+  input[type=date]{font-family:var(--mono); font-size:12.5px;}
+  .row-actions{display:flex; justify-content:flex-end; margin-top:10px;}
+  .btn-del{
+    background:none; border:1px solid var(--red); color:var(--red); border-radius:6px;
+    padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;
+  }
+
+  .add-btn{
+    width:100%; background:var(--panel-2); border:1px dashed var(--line); color:var(--amber);
+    border-radius:9px; padding:12px; font-family:'Barlow Condensed',sans-serif; font-size:16px;
+    font-weight:600; letter-spacing:.03em; cursor:pointer; margin-top:2px;
+  }
+  .add-btn:active{background:var(--amber-dim);}
+
+  .empty{color:var(--text-dim); font-size:13px; padding:18px 4px; text-align:center;}
+
+  .legend-grid{display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:12.5px;}
+  .legend-grid .code{font-family:var(--mono); color:var(--amber); font-weight:600;}
+
+  .note{
+    font-size:12px; color:var(--text-dim); background:var(--panel-2); border-left:3px solid var(--amber);
+    padding:8px 10px; border-radius:0 6px 6px 0; margin-bottom:12px; line-height:1.5;
+  }
+
+  .save-toast{
+    position:fixed; bottom:16px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2); border:1px solid var(--teal); color:var(--teal);
+    padding:8px 16px; border-radius:20px; font-size:12px; font-weight:600;
+    opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; z-index:50;
+  }
+  .save-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .loc-tabs{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .loc-tabs button{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text-dim);
+    border-radius:20px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer;
+  }
+  .loc-tabs button.active{background:var(--amber-dim); color:var(--amber); border-color:var(--amber);}
+
+  .auth-bar{
+    display:flex; align-items:center; gap:8px; padding:8px 16px; font-size:12px;
+    border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  .auth-bar .dot{width:7px;height:7px;border-radius:50%; background:var(--text-dim); flex:0 0 auto;}
+  .auth-bar .dot.on{background:var(--teal);}
+  .auth-bar .dot.off{background:var(--red);}
+  .auth-bar .status{flex:1; color:var(--text-dim);}
+  .auth-bar button{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--amber);
+    border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+</style>
+
+<div class="auth-bar" id="authBar">
+  <span class="dot off" id="authDot"></span>
+  <span class="status" id="authStatus">Not connected to Google Sheets</span>
+  <button id="authBtn">Sign in with Google</button>
+</div>
+
+<div class="app">
+  <header class="top">
+    <div class="eyebrow">Resource Glidepath</div>
+    <h1 id="incidentNameDisplay">—</h1>
+    <div class="sub">Incident # <input id="incidentNum" size="8"/> · Start <input id="startDate" type="date"/></div>
+  </header>
+
+  <nav class="tabs" id="tabbar"></nav>
+  <main id="content"></main>
+</div>
+<div class="save-toast" id="toast">Saved</div>
+
+<script>
+/* ---------- Date helpers ---------- */
+const MS_DAY = 86400000;
+function toISO(d){ if(!(d instanceof Date)) d = new Date(d); return d.toISOString().slice(0,10); }
+function fromISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(iso, n){ const d = fromISO(iso); d.setDate(d.getDate()+n); return toISO(d); }
+function dayDiff(a,b){ return Math.round((fromISO(b)-fromISO(a))/MS_DAY); }
+function fmtShort(iso){ const d=fromISO(iso); return (d.getMonth()+1)+'/'+d.getDate(); }
+function fmtMDY(iso){ const d=fromISO(iso); return String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2); }
+function todayISO(){ return toISO(new Date()); }
+function weekdayShort(iso){ return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][fromISO(iso).getDay()]; }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+/* ---------- Seed data (from Resource_Glidepath_v6.xlsx) ---------- */
+const SEED = {
+  meta: { incidentNum: "26-0001", incidentName: "Mineral Wells", startDate: "2026-08-05" },
+  locations: {
+    "1": { name: "Mineral Wells", resources: [
+      {id:uid(), resId:"26-0001", name:"Jesus Ramon", agency:"TDEM", position:"SCKN/RESL - PLANS", type:"Personnel", count:1, firstDay:"2026-08-10", lastDay:"2026-08-17", status:"Backfill"},
+      {id:uid(), resId:"E-1662", name:"ST-186", agency:"TIFMAS", position:"STRIKE TEAM TIFMAS", type:"Personnel", count:19, firstDay:"2026-08-05", lastDay:"2026-08-18", status:"Backfill"},
+      {id:uid(), resId:"E-1670.01", name:"Aaron Moore", agency:"TIFMAS", position:"TFLD", type:"Personnel", count:1, firstDay:"2026-08-06", lastDay:"2026-08-19", status:""},
+      {id:uid(), resId:"E-1671.01", name:"Gabe Mahlum", agency:"TIFMAS", position:"HEQB", type:"Personnel", count:1, firstDay:"2026-08-07", lastDay:"2026-08-20", status:""},
+      {id:uid(), resId:"E-1673.01", name:"Seth Taylor", agency:"TIFMAS", position:"HEQB(t)", type:"Personnel", count:1, firstDay:"2026-08-07", lastDay:"2026-08-27", status:""},
+      {id:uid(), resId:"E-1698", name:"ENG6", agency:"TIFMAS", position:"ENG6 Kyle Brush 25", type:"Personnel", count:3, firstDay:"2026-08-11", lastDay:"2026-08-24", status:""},
+      {id:uid(), resId:"O-948", name:"Victor McDonald", agency:"TFS", position:"ICT5(t)", type:"Personnel", count:1, firstDay:"2026-08-11", lastDay:"2026-08-24", status:""},
+      {id:uid(), resId:"E-1701.01", name:"Todd Mack", agency:"TIFMAS", position:"TFLD", type:"Personnel", count:1, firstDay:"2026-08-11", lastDay:"2026-08-24", status:""},
+      {id:uid(), resId:"E-1699.01", name:"Jesse Adams", agency:"TIFMAS", position:"HEQB", type:"Personnel", count:1, firstDay:"2026-08-11", lastDay:"2026-08-24", status:""},
+      {id:uid(), resId:"E-17672.01", name:"David Gerald", agency:"TIFMAS", position:"DZOP", type:"Personnel", count:1, firstDay:"2026-08-08", lastDay:"2026-08-21", status:""},
+      {id:uid(), resId:"O-700", name:"Garett Moore", agency:"OOS", position:"DZOP", type:"Personnel", count:1, firstDay:"2026-08-15", lastDay:"2026-08-28", status:""},
+      {id:uid(), resId:"O-515", name:"Matt Ford", agency:"TFS", position:"PIO", type:"Personnel", count:1, firstDay:"2026-08-14", lastDay:"2026-08-27", status:""},
+      {id:uid(), resId:"o-100", name:"TEST TEAM", agency:"TEST", position:"TEAM of 20", type:"Personnel", count:20, firstDay:"2026-08-14", lastDay:"2026-08-27", status:"Ordered"},
+      {id:uid(), resId:"E-100", name:"TEST Equipment", agency:"TEST", position:"Equipment", type:"Equipment", count:11, firstDay:"2026-08-09", lastDay:"2026-08-18", status:"Backfill"}
+    ]},
+    "2": { name: "Location 2", resources: [] },
+    "3": { name: "Location 3", resources: [] },
+    "4": { name: "Location 4", resources: [] }
+  }
+};
+
+/* ---------- Google Sheets sync config ---------- */
+const GSHEETS = {
+  clientId: '961289803641-9phb199pe23h7vdubeqjnt571hl2l92l.apps.googleusercontent.com',
+  spreadsheetId: '1Fux5XuBgLoDPewk1J-bJTELz7pTNPO0gJ-f9i7RyiBY',
+  scope: 'https://www.googleapis.com/auth/spreadsheets',
+};
+let gToken = null;       // current access token
+let gTokenExpiry = 0;    // ms epoch
+let gTokenClient = null;
+let sheetsPendingWrites = new Set(); // location keys ('1'..'4','info') queued to push
+
+function sheetsSignedIn(){ return !!gToken && Date.now() < gTokenExpiry; }
+
+function initGoogleAuth(){
+  if(!window.google || !google.accounts || !google.accounts.oauth2){
+    setTimeout(initGoogleAuth, 300);
+    return;
+  }
+  gTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GSHEETS.clientId,
+    scope: GSHEETS.scope,
+    callback: async (resp)=>{
+      if(resp.error){ setAuthStatus(false, 'Sign-in failed — try again'); return; }
+      gToken = resp.access_token;
+      gTokenExpiry = Date.now() + (resp.expires_in*1000 - 30000);
+      clearBanner();
+      setAuthStatus(true, 'Loading your Sheet…');
+      try{
+        await loadFromSheet();
+        saveMode = 'sheets';
+        // Repair the Length-of-Assignment column that earlier syncs incorrectly blanked
+        ['info','1','2','3','4'].forEach(k=>sheetsPendingWrites.add(k));
+        await flushSheetWrites();
+        setAuthStatus(true, 'Connected — synced with Google Sheets');
+        render();
+      }catch(e){
+        console.error(e);
+        setAuthStatus(true, 'Signed in, but couldn\'t read the Sheet: ' + e.message);
+      }
+    }
+  });
+  document.getElementById('authBtn').onclick = ()=>{
+    if(sheetsSignedIn()){
+      gToken = null; gTokenExpiry = 0;
+      if(saveMode==='sheets') saveMode = localStorageWorks() ? 'local' : 'none';
+      setAuthStatus(false, 'Disconnected — saving to this device only');
+    } else {
+      gTokenClient.requestAccessToken({prompt: gToken ? '' : 'consent'});
+    }
+  };
+}
+function setAuthStatus(on, msg){
+  document.getElementById('authDot').className = 'dot ' + (on?'on':'off');
+  document.getElementById('authStatus').textContent = msg;
+  document.getElementById('authBtn').textContent = on ? 'Disconnect' : 'Sign in with Google';
+}
+
+async function sheetsApi(path, opts){
+  if(!sheetsSignedIn()) throw new Error('not signed in');
+  const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${GSHEETS.spreadsheetId}${path}`, {
+    ...opts,
+    headers: { 'Authorization': `Bearer ${gToken}`, 'Content-Type': 'application/json', ...(opts&&opts.headers) }
+  });
+  if(res.status===401){
+    saveMode = localStorageWorks() ? 'local' : 'none';
+    setAuthStatus(false, 'Session expired — sign in again to keep syncing');
+    throw new Error('token expired');
+  }
+  if(!res.ok){
+    let detail = '';
+    try{ const body = await res.json(); detail = body.error && body.error.message ? ' — ' + body.error.message : ''; }catch(e){}
+    throw new Error(`Sheets API ${res.status}${detail}`);
+  }
+  return res.json();
+}
+
+/* Sheet layout (matches the converted workbook):
+   'Incident Information'!C2 = incident name/number, C4 = start date
+   'Incident Tracking'!A6:J = Loc 1 resources (RES ID#, Name, Agency, Position, Type, Count, First day, Length, Last day, Status)
+   '3'!A6:G = Loc 2, '4'!A6:G = Loc 3, '5'!A6:G = Loc 4 (Req#, Name, Agency/Identifier, Position, First day, Length, Last day) */
+const LOC_SHEET_TAB = {'1':'Incident Tracking', '2':'3', '3':'4', '4':'5'};
+const MAX_ROWS = 80;
+
+function parseSheetDate(v, fallbackYear){
+  if(!v) return '';
+  const s = String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(m){
+    let [,mo,da,yr] = m;
+    if(yr.length===2) yr = '20'+yr;
+    return `${yr}-${mo.padStart(2,'0')}-${da.padStart(2,'0')}`;
+  }
+  // Some cells (e.g. Incident Tracking's date columns) are formatted without a year, e.g. "8/10"
+  m = s.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if(m){
+    const yr = fallbackYear || new Date().getFullYear();
+    const [,mo,da] = m;
+    return `${yr}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;
+  }
+  return '';
+}
+function fmtSheetDate(iso){
+  if(!iso) return '';
+  const d = fromISO(iso);
+  return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
+}
+
+async function loadFromSheet(){
+  const ranges = [
+    `'Incident Information'!C2:C4`,
+    `'Incident Tracking'!A6:J${MAX_ROWS}`,
+    `'3'!A6:G${MAX_ROWS}`,
+    `'4'!A6:G${MAX_ROWS}`,
+    `'5'!A6:G${MAX_ROWS}`,
+  ].map(r=>'ranges='+encodeURIComponent(r)).join('&');
+  const data = await sheetsApi(`/values:batchGet?${ranges}&valueRenderOption=FORMATTED_VALUE`, {method:'GET'});
+  const [infoR, loc1R, loc2R, loc3R, loc4R] = data.valueRanges.map(r=>r.values||[]);
+
+  const meta = {
+    incidentNum: infoR[0] ? (infoR[0][0]||'') : (DATA?DATA.meta.incidentNum:''),
+    incidentName: (DATA && DATA.meta.incidentName) || (DATA && DATA.locations['1'].name) || 'Mineral Wells',
+    startDate: infoR[2] ? parseSheetDate(infoR[2][0]) : (DATA?DATA.meta.startDate:'2026-08-05'),
+  };
+  const fallbackYear = meta.startDate ? parseInt(meta.startDate.slice(0,4)) : new Date().getFullYear();
+
+  function rowsToLoc1(rows){
+    return rows.filter(r=>r && r[0]).map(r=>({
+      id: uid(), resId:r[0]||'', name:r[1]||'', agency:r[2]||'', position:r[3]||'',
+      type: (r[4]||'Personnel').trim()==='Equipment' ? 'Equipment' : 'Personnel',
+      count: parseInt(r[5])||0, firstDay: parseSheetDate(r[6], fallbackYear), lastDay: parseSheetDate(r[8], fallbackYear),
+      status: (r[9]||'').trim()
+    }));
+  }
+  function rowsToLocX(rows){
+    return rows.filter(r=>r && r[0]).map(r=>({
+      id: uid(), resId:r[0]||'', name:r[1]||'', agency:r[2]||'', position:r[3]||'',
+      type:'Personnel', count:1, firstDay: parseSheetDate(r[4], fallbackYear), lastDay: parseSheetDate(r[6], fallbackYear), status:''
+    }));
+  }
+
+  DATA = {
+    meta,
+    locations: {
+      '1': { name: DATA && DATA.locations['1'].name || 'Mineral Wells', resources: rowsToLoc1(loc1R) },
+      '2': { name: DATA && DATA.locations['2'].name || 'Location 2', resources: rowsToLocX(loc2R) },
+      '3': { name: DATA && DATA.locations['3'].name || 'Location 3', resources: rowsToLocX(loc3R) },
+      '4': { name: DATA && DATA.locations['4'].name || 'Location 4', resources: rowsToLocX(loc4R) },
+    }
+  };
+  if(localStorageWorks()) try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){}
+}
+
+function assignmentLength(firstDay, lastDay){
+  if(!firstDay || !lastDay) return '';
+  const n = dayDiff(firstDay, lastDay) + 1;
+  return n > 0 ? n : '';
+}
+function locToRows(locKey){
+  const loc = DATA.locations[locKey];
+  const rows = loc.resources.map(r=>{
+    const len = assignmentLength(r.firstDay, r.lastDay);
+    if(locKey==='1'){
+      return [r.resId, r.name, r.agency, r.position, r.type, r.count, fmtSheetDate(r.firstDay), len, fmtSheetDate(r.lastDay), r.status];
+    }
+    return [r.resId, r.name, r.agency, r.position, fmtSheetDate(r.firstDay), len, fmtSheetDate(r.lastDay)];
+  });
+  const width = locKey==='1' ? 10 : 7;
+  const blank = new Array(width).fill('');
+  while(rows.length < MAX_ROWS) rows.push(blank.slice());
+  return rows;
+}
+
+async function writeLocationToSheet(locKey){
+  const tab = LOC_SHEET_TAB[locKey];
+  const width = locKey==='1' ? 'J' : 'G';
+  const range = `'${tab}'!A6:${width}${MAX_ROWS+5}`;
+  await sheetsApi(`/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`, {
+    method:'PUT',
+    body: JSON.stringify({ range, majorDimension:'ROWS', values: locToRows(locKey) })
+  });
+}
+async function writeInfoToSheet(){
+  const range = `'Incident Information'!C2:C4`;
+  await sheetsApi(`/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`, {
+    method:'PUT',
+    body: JSON.stringify({ range, majorDimension:'ROWS', values: [[DATA.meta.incidentNum||''], [''], [fmtSheetDate(DATA.meta.startDate)]] })
+  });
+}
+async function flushSheetWrites(){
+  const queued = Array.from(sheetsPendingWrites);
+  sheetsPendingWrites.clear();
+  for(const key of queued){
+    try{
+      if(key==='info') await writeInfoToSheet();
+      else await writeLocationToSheet(key);
+    }catch(e){
+      console.error('sheet write failed for', key, e);
+      sheetsPendingWrites.add(key); // requeue for next attempt
+      toast(false);
+      return;
+    }
+  }
+}
+
+/* ---------- State + persistence ---------- */
+let DATA = null;
+let dirty = false;
+let saveTimer = null;
+let saveMode = 'none'; // 'cloud' | 'local' | 'none'
+const LS_KEY = 'glidepath:data';
+
+async function waitForCloudStorage(maxMs){
+  const start = Date.now();
+  while(!(window.storage && typeof window.storage.get === 'function')){
+    if(Date.now()-start > maxMs) return false;
+    await new Promise(r=>setTimeout(r,100));
+  }
+  return true;
+}
+function localStorageWorks(){
+  try{
+    localStorage.setItem('__glidepath_test__','1');
+    localStorage.removeItem('__glidepath_test__');
+    return true;
+  }catch(e){ return false; }
+}
+
+async function loadData(){
+  const hasCloud = await waitForCloudStorage(2000);
+  if(hasCloud){
+    try{
+      const r = await window.storage.get(LS_KEY, false);
+      if(r && r.value){ DATA = JSON.parse(r.value); saveMode='cloud'; return; }
+    }catch(e){ /* key doesn't exist yet in cloud storage */ }
+    saveMode = 'cloud';
+    DATA = SEED;
+    await persist(true);
+    return;
+  }
+  // No cloud storage in this view — fall back to this device's local storage
+  if(localStorageWorks()){
+    saveMode = 'local';
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(raw){ DATA = JSON.parse(raw); showBanner('Saving to this device only (this file is open outside Claude). Use Export in the Info tab to back up.'); return; }
+    }catch(e){ /* ignore parse errors, fall through to seed */ }
+    DATA = SEED;
+    localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+    showBanner('Saving to this device only (this file is open outside Claude). Use Export in the Info tab to back up.');
+    return;
+  }
+  // Nothing works — no persistence available at all
+  saveMode = 'none';
+  DATA = SEED;
+  showBanner('This browser is blocking storage, so changes here won\'t be saved. Use Export in the Info tab after editing, and Import next time.');
+}
+
+async function persist(silent){
+  if(saveMode === 'sheets'){
+    try{
+      await flushSheetWrites();
+      if(!silent) toast(true);
+      if(localStorageWorks()) try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){}
+    }catch(e){
+      console.error('sheets save failed', e);
+      toast(false);
+    }
+    return;
+  }
+  if(saveMode === 'cloud'){
+    try{
+      const res = await window.storage.set(LS_KEY, JSON.stringify(DATA), false);
+      if(!res) throw new Error('storage.set returned no result');
+      if(!silent) toast(true);
+      // mirror to local storage too, as a safety net
+      if(localStorageWorks()) try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){}
+      return;
+    }catch(e){
+      console.error('cloud save failed', e);
+      toast(false);
+      setTimeout(async ()=>{
+        try{
+          const res = await window.storage.set(LS_KEY, JSON.stringify(DATA), false);
+          if(res) toast(true);
+        }catch(e2){ console.error('retry failed', e2); }
+      }, 1200);
+      return;
+    }
+  }
+  if(saveMode === 'local'){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+      if(!silent) toast(true);
+    }catch(e){
+      console.error('local save failed', e);
+      toast(false);
+    }
+    return;
+  }
+  // saveMode === 'none'
+  if(!silent) toast(false);
+}
+function scheduleSave(){
+  dirty = true;
+  if(saveMode==='sheets'){ ['info','1','2','3','4'].forEach(k=>sheetsPendingWrites.add(k)); }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{ persist(false); dirty=false; }, 500);
+}
+function toast(success){
+  const t = document.getElementById('toast');
+  t.textContent = success ? 'Saved' : (saveMode==='none' ? 'Not saved — export your data' : 'Save failed — will retry');
+  t.style.borderColor = success ? 'var(--teal)' : 'var(--red)';
+  t.style.color = success ? 'var(--teal)' : 'var(--red)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), success ? 1200 : 2400);
+}
+function showBanner(msg){
+  let b = document.getElementById('storageBanner');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'storageBanner';
+    b.style.cssText = 'background:var(--amber-dim);color:var(--amber);padding:9px 14px;font-size:12.5px;text-align:center;border-bottom:1px solid var(--line);';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  b.textContent = msg;
+}
+function clearBanner(){
+  const b = document.getElementById('storageBanner');
+  if(b) b.remove();
+}
+// Best-effort save if the tab is closed/backgrounded with unsaved edits
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'hidden' && dirty && saveMode!=='none'){
+    persist(true);
+  }
+});
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(DATA,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'glidepath-backup-' + todayISO() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed.meta || !parsed.locations) throw new Error('not a glidepath backup file');
+      DATA = parsed;
+      scheduleSave();
+      render();
+      toast(true);
+    }catch(e){
+      alert('Could not read that file — is it a glidepath backup JSON?');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Derived calculations ---------- */
+function activeDaySet(res){
+  // returns {iso: count} for active days, plus one TVL day after lastDay
+  const map = {};
+  let d = res.firstDay, last = res.lastDay;
+  if(!d || !last) return map;
+  let cur = d;
+  let guard = 0;
+  while(dayDiff(cur, last) >= 0 && guard < 400){
+    map[cur] = res.count || 0;
+    cur = addDays(cur, 1);
+    guard++;
+  }
+  map[addDays(last,1)] = 'TVL';
+  return map;
+}
+function needsBackfillReminder(res){
+  if(res.status !== 'Backfill' || !res.lastDay) return null;
+  const diff = dayDiff(todayISO(), res.lastDay);
+  if(diff <= 3){
+    return `ACTION NEEDED: Order backfill — due ${fmtMDY(res.lastDay)}`;
+  }
+  return null;
+}
+function allLocations(){ return Object.keys(DATA.locations); }
+function overallRange(){
+  let min=null, max=null;
+  for(const k of allLocations()){
+    for(const r of DATA.locations[k].resources){
+      if(!r.firstDay || !r.lastDay) continue;
+      if(min===null || r.firstDay < min) min = r.firstDay;
+      if(max===null || r.lastDay > max) max = r.lastDay;
+    }
+  }
+  if(min===null){ min = DATA.meta.startDate; max = addDays(min, 13); }
+  max = addDays(max, 1); // include TVL day
+  return {min, max};
+}
+function dailyTotals(){
+  const {min,max} = overallRange();
+  const days = [];
+  let cur = min;
+  while(dayDiff(cur,max) >= 0){ days.push(cur); cur = addDays(cur,1); }
+  const perLoc = {};
+  for(const k of allLocations()){
+    perLoc[k] = days.map(day=>{
+      let p=0,e=0;
+      for(const r of DATA.locations[k].resources){
+        if(!r.firstDay||!r.lastDay) continue;
+        if(dayDiff(r.firstDay,day)>=0 && dayDiff(day,r.lastDay)>=0){
+          if(r.type==='Equipment') e += (r.count||0); else p += (r.count||0);
+        }
+      }
+      return {p,e};
+    });
+  }
+  const totals = days.map((day,i)=>{
+    let p=0,e=0;
+    for(const k of allLocations()){ p+=perLoc[k][i].p; e+=perLoc[k][i].e; }
+    return {day, p, e, all:p+e};
+  });
+  return {days, perLoc, totals};
+}
+
+/* ---------- Rendering ---------- */
+const TABS = [
+  {id:'summary', label:'Summary'},
+  {id:'loc1', label:'Location 1'},
+  {id:'locX', label:'Locations 2–4'},
+  {id:'info', label:'Info'}
+];
+let activeTab = 'summary';
+let activeLocX = '2';
+
+function renderHeader(){
+  document.getElementById('incidentNameDisplay').textContent = DATA.meta.incidentName || 'Untitled Incident';
+  const num = document.getElementById('incidentNum');
+  const start = document.getElementById('startDate');
+  if(document.activeElement !== num) num.value = DATA.meta.incidentNum || '';
+  if(document.activeElement !== start) start.value = DATA.meta.startDate || '';
+}
+document.getElementById('incidentNum').addEventListener('input', e=>{ DATA.meta.incidentNum = e.target.value; scheduleSave(); });
+document.getElementById('startDate').addEventListener('change', e=>{ DATA.meta.startDate = e.target.value; scheduleSave(); render(); });
+
+function renderTabs(){
+  const bar = document.getElementById('tabbar');
+  bar.innerHTML = '';
+  TABS.forEach(t=>{
+    const b = document.createElement('button');
+    b.textContent = t.label;
+    if(t.id==='loc1'){
+      const n = document.createElement('span'); n.className='n'; n.textContent = DATA.locations['1'].resources.length;
+      b.appendChild(n);
+    }
+    if(t.id===activeTab) b.classList.add('active');
+    b.onclick = ()=>{ activeTab = t.id; render(); };
+    bar.appendChild(b);
+  });
+}
+
+function svgLineChart(totals){
+  const w = 680, h = 110, padL = 4, padR = 4, padT = 8, padB = 18;
+  const maxVal = Math.max(1, ...totals.map(t=>t.all));
+  const n = totals.length;
+  const x = i => padL + (i/(Math.max(n-1,1))) * (w-padL-padR);
+  const y = v => h-padB - (v/maxVal) * (h-padT-padB);
+  const linePts = totals.map((t,i)=>`${x(i)},${y(t.all)}`).join(' ');
+  const areaPts = `${x(0)},${y(0)} ` + linePts + ` ${x(n-1)},${y(0)}`;
+  const todayIdx = totals.findIndex(t=>t.day===todayISO());
+  let todayLine = '';
+  if(todayIdx>=0){
+    todayLine = `<line x1="${x(todayIdx)}" y1="${padT}" x2="${x(todayIdx)}" y2="${h-padB}" stroke="#e2a23b" stroke-width="1" stroke-dasharray="3,3" />`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polygon points="${areaPts}" fill="#4fb3a0" opacity="0.14"/>
+    <polyline points="${linePts}" fill="none" stroke="#4fb3a0" stroke-width="2"/>
+    ${todayLine}
+  </svg>`;
+}
+
+function renderSummary(){
+  const {days, totals} = dailyTotals();
+  const peak = totals.reduce((a,b)=> b.all>a.all?b:a, {all:0,day:days[0]});
+  const todayTot = totals.find(t=>t.day===todayISO()) || {p:0,e:0,all:0};
+  const activeCount = allLocations().reduce((s,k)=>s+DATA.locations[k].resources.length,0);
+
+  let html = `<div class="panel">
+    <h2>Staffing over time <small>${days.length ? fmtShort(days[0])+' – '+fmtShort(days[days.length-1]) : ''}</small></h2>
+    <div class="stat-row">
+      <div class="stat teal"><div class="v">${todayTot.p}</div><div class="l">Personnel today</div></div>
+      <div class="stat blue"><div class="v">${todayTot.e}</div><div class="l">Equipment today</div></div>
+      <div class="stat amber"><div class="v">${peak.all}</div><div class="l">Peak (${fmtShort(peak.day)})</div></div>
+    </div>
+    ${svgLineChart(totals)}
+    <div class="chart-caption"><span>${days.length?fmtShort(days[0]):''}</span><span>dashed = today</span><span>${days.length?fmtShort(days[days.length-1]):''}</span></div>
+  </div>`;
+
+  html += `<div class="panel">
+    <h2>Daily totals by location</h2>
+    <div class="scroll-x"><table class="mini"><thead><tr>
+      <th>Date</th>${allLocations().map(k=>`<th>${DATA.locations[k].name||('Loc '+k)}</th>`).join('')}<th>Total</th>
+    </tr></thead><tbody>`;
+  const {perLoc} = dailyTotals();
+  days.forEach((day,i)=>{
+    html += `<tr><td>${weekdayShort(day)} ${fmtShort(day)}</td>`;
+    allLocations().forEach(k=>{
+      const d = perLoc[k][i];
+      html += `<td>${d.p+d.e || '–'}</td>`;
+    });
+    html += `<td><b>${totals[i].all || '–'}</b></td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  // resource summary (replaces stale pivot tables)
+  const agencyCounts = {}, posCounts = {};
+  allLocations().forEach(k=>DATA.locations[k].resources.forEach(r=>{
+    agencyCounts[r.agency||'—'] = (agencyCounts[r.agency||'—']||0)+1;
+    posCounts[r.position||'—'] = (posCounts[r.position||'—']||0)+1;
+  }));
+  html += `<div class="panel"><h2>Resources by agency <small>${activeCount} total</small></h2>
+    <table class="mini"><tbody>` +
+    Object.entries(agencyCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`).join('') +
+    `</tbody></table></div>`;
+
+  return html;
+}
+
+function renderResourceCard(res, locKey){
+  const rem = needsBackfillReminder(res);
+  const range = res.firstDay && res.lastDay ? `${fmtShort(res.firstDay)}–${fmtShort(res.lastDay)}` : 'no dates set';
+  const {min,max} = overallRange();
+  let fillHtml = '';
+  if(res.firstDay && res.lastDay){
+    const total = Math.max(dayDiff(min,max),1);
+    const leftPct = (dayDiff(min,res.firstDay)/total)*100;
+    const widthPct = Math.max((dayDiff(res.firstDay,res.lastDay)/total)*100, 1.2);
+    fillHtml = `<div class="glide-fill ${res.type==='Equipment'?'equipment':''}" style="left:${leftPct}%;width:${widthPct}%"></div>`;
+  }
+  return `
+  <div class="res-card" data-id="${res.id}">
+    <div class="res-head" data-action="toggle">
+      <span class="id">${res.resId||'—'}</span>
+      <span class="name">${res.name||'Unnamed resource'}</span>
+      <span class="badge ${res.type==='Equipment'?'equipment':'personnel'}">${res.type==='Equipment'?'EQP':'PER'} ${res.count||0}</span>
+      ${res.status?`<span class="badge status">${res.status}</span>`:''}
+      <span class="chev">▸</span>
+    </div>
+    <div class="glide">
+      <div class="glide-track">${fillHtml}</div>
+      <div class="glide-label">${range}</div>
+    </div>
+    ${rem?`<div class="reminder">⚠ ${rem}</div>`:''}
+    <div class="res-body">
+      <div class="field-grid">
+        <div><label>Res ID#</label><input data-f="resId" value="${res.resId||''}"></div>
+        <div><label>Name</label><input data-f="name" value="${res.name||''}"></div>
+        <div><label>Agency</label><input data-f="agency" value="${res.agency||''}"></div>
+        <div><label>Position</label><input data-f="position" value="${res.position||''}"></div>
+        <div>
+          <label>Type</label>
+          <select data-f="type">
+            <option ${res.type!=='Equipment'?'selected':''}>Personnel</option>
+            <option ${res.type==='Equipment'?'selected':''}>Equipment</option>
+          </select>
+        </div>
+        <div><label>Count</label><input data-f="count" type="number" min="0" value="${res.count||0}"></div>
+        <div><label>First working day</label><input data-f="firstDay" type="date" value="${res.firstDay||''}"></div>
+        <div><label>Last work day</label><input data-f="lastDay" type="date" value="${res.lastDay||''}"></div>
+        <div class="full">
+          <label>Resource status</label>
+          <select data-f="status">
+            ${['','Backfill','Ordered','Reassigned','Demobilized'].map(s=>`<option ${res.status===s?'selected':''}>${s||'On scene'}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn-del" data-action="delete">Remove resource</button></div>
+    </div>
+  </div>`;
+}
+
+function renderLocation(locKey){
+  const loc = DATA.locations[locKey];
+  let html = `<div class="panel">
+    <h2>
+      <input style="all:unset;font-family:'Barlow Condensed',sans-serif;font-size:18px;color:var(--text);width:70%" data-locname="${locKey}" value="${loc.name||''}" placeholder="Location name">
+      <small>${loc.resources.length} resource${loc.resources.length===1?'':'s'}</small>
+    </h2>
+  </div>`;
+  if(loc.resources.length===0){
+    html += `<div class="empty">No resources yet on this location.</div>`;
+  } else {
+    html += loc.resources.map(r=>renderResourceCard(r, locKey)).join('');
+  }
+  html += `<button class="add-btn" data-action="add" data-loc="${locKey}">+ Add resource</button>`;
+  return html;
+}
+
+function renderInfo(){
+  return `<div class="panel">
+    <h2>Incident information</h2>
+    <div class="field-grid">
+      <div class="full"><label>Incident name / number</label><input id="infoNum" value="${DATA.meta.incidentNum||''}"></div>
+      <div class="full"><label>Location 1 name</label><input id="infoLoc1" value="${DATA.locations['1'].name||''}"></div>
+      <div class="full"><label>Start date</label><input id="infoStart" type="date" value="${DATA.meta.startDate||''}"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Status key</h2>
+    <div class="legend-grid">
+      <div class="code">ORD</div><div>Resource ordered and filled — not yet arrived</div>
+      <div class="code">TVL</div><div>Travel day — auto-filled the day after last work day</div>
+      <div class="code">RA</div><div>Reassigned</div>
+      <div class="code">BKFL</div><div>Backfill in place</div>
+      <div class="code">On scene</div><div>Ordered, not filled / no status set</div>
+      <div class="code">DMOB</div><div>Demobilized</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Backup</h2>
+    <div class="note">Export saves everything in this app to a file. Import loads a previously exported file back in — useful if you switch phones or storage isn't syncing.</div>
+    <div class="field-grid">
+      <div><button class="add-btn" id="exportBtn" type="button">⬇ Export backup</button></div>
+      <div>
+        <button class="add-btn" id="importBtn" type="button">⬆ Import backup</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>About this app</h2>
+    <div class="note">This replicates <b>Resource_Glidepath_v6.xlsx</b>. When signed in with Google (top bar), it reads and writes live to your converted Google Sheet — Incident Information, Incident Tracking (Location 1), and Locations 2–4. A few sheets aren't part of that sync: <b>Pivot Tables</b> (stale/broken in the source — replaced by the live Resources by Agency panel on the Summary tab), <b>Personnel Override</b> (deprecated in the source), the daily grid columns and Reminder formula in Incident Tracking (left alone so your Sheet's own formulas keep working), the generic Instructions sheet, and the Fix Log.</div>
+    <div class="note">Not signed in with Google? Changes still save locally to this device, and you can Export/Import a backup any time below.</div>
+  </div>`;
+}
+
+function render(){
+  renderHeader();
+  renderTabs();
+  const c = document.getElementById('content');
+  if(activeTab==='summary') c.innerHTML = renderSummary();
+  else if(activeTab==='loc1') c.innerHTML = renderLocation('1');
+  else if(activeTab==='locX'){
+    let html = `<div class="loc-tabs">` + ['2','3','4'].map(k=>
+      `<button data-locx="${k}" class="${activeLocX===k?'active':''}">${DATA.locations[k].name || ('Location '+k)}</button>`
+    ).join('') + `</div>`;
+    html += renderLocation(activeLocX);
+    c.innerHTML = html;
+  }
+  else if(activeTab==='info') c.innerHTML = renderInfo();
+  bindContentEvents();
+}
+
+/* ---------- Event delegation ---------- */
+function bindContentEvents(){
+  const c = document.getElementById('content');
+
+  c.querySelectorAll('[data-locx]').forEach(b=>{
+    b.onclick = ()=>{ activeLocX = b.dataset.locx; render(); };
+  });
+
+  c.querySelectorAll('[data-locname]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      DATA.locations[inp.dataset.locname].name = e.target.value;
+      if(inp.dataset.locname==='1'){ DATA.meta.incidentName = e.target.value; renderHeader(); }
+      scheduleSave();
+      renderTabs();
+      // also live-update summary table headers without full rerender to keep focus
+    });
+  });
+
+  c.querySelectorAll('.res-card').forEach(card=>{
+    const id = card.dataset.id;
+    card.querySelector('[data-action="toggle"]').onclick = (e)=>{
+      card.classList.toggle('open');
+    };
+    const delBtn = card.querySelector('[data-action="delete"]');
+    if(delBtn) delBtn.onclick = ()=>{
+      if(confirm('Remove this resource?')){
+        removeResource(id);
+      }
+    };
+    card.querySelectorAll('[data-f]').forEach(inp=>{
+      const ev = (inp.tagName==='SELECT' || inp.type==='date') ? 'change' : 'input';
+      inp.addEventListener(ev, e=>{
+        const res = findResource(id);
+        if(!res) return;
+        let val = e.target.value;
+        if(inp.dataset.f==='count') val = parseInt(val)||0;
+        res[inp.dataset.f] = val;
+        scheduleSave();
+        // update badges/reminder/glide bar live without losing focus on text inputs
+        refreshCardChrome(card, res);
+      });
+    });
+  });
+
+  c.querySelectorAll('[data-action="add"]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const loc = btn.dataset.loc;
+      const res = {id:uid(), resId:'', name:'New resource', agency:'', position:'', type:'Personnel', count:1, firstDay: DATA.meta.startDate, lastDay: addDays(DATA.meta.startDate,6), status:''};
+      DATA.locations[loc].resources.push(res);
+      scheduleSave();
+      render();
+      const card = document.querySelector(`.res-card[data-id="${res.id}"]`);
+      if(card){ card.classList.add('open'); card.scrollIntoView({behavior:'smooth', block:'center'}); }
+    };
+  });
+
+  const infoNum = document.getElementById('infoNum');
+  if(infoNum){
+    infoNum.addEventListener('input', e=>{ DATA.meta.incidentNum = e.target.value; scheduleSave(); renderHeader(); });
+    document.getElementById('infoLoc1').addEventListener('input', e=>{ DATA.locations['1'].name = e.target.value; scheduleSave(); });
+    document.getElementById('infoStart').addEventListener('change', e=>{ DATA.meta.startDate = e.target.value; scheduleSave(); });
+  }
+  const exportBtn = document.getElementById('exportBtn');
+  if(exportBtn){
+    exportBtn.onclick = exportData;
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+    importBtn.onclick = ()=> importFile.click();
+    importFile.onchange = (e)=>{
+      if(e.target.files && e.target.files[0]) importData(e.target.files[0]);
+      importFile.value = '';
+    };
+  }
+}
+
+function findResource(id){
+  for(const k of allLocations()){
+    const r = DATA.locations[k].resources.find(x=>x.id===id);
+    if(r) return r;
+  }
+  return null;
+}
+function removeResource(id){
+  for(const k of allLocations()){
+    const idx = DATA.locations[k].resources.findIndex(x=>x.id===id);
+    if(idx>=0){ DATA.locations[k].resources.splice(idx,1); scheduleSave(); render(); return; }
+  }
+}
+function refreshCardChrome(card, res){
+  const badge = card.querySelector('.badge.personnel, .badge.equipment');
+  badge.className = 'badge ' + (res.type==='Equipment'?'equipment':'personnel');
+  badge.textContent = (res.type==='Equipment'?'EQP ':'PER ') + (res.count||0);
+  let statusBadge = card.querySelector('.badge.status');
+  if(res.status){
+    if(!statusBadge){
+      statusBadge = document.createElement('span');
+      statusBadge.className = 'badge status';
+      card.querySelector('.chev').before(statusBadge);
+    }
+    statusBadge.textContent = res.status;
+  } else if(statusBadge){ statusBadge.remove(); }
+
+  const label = card.querySelector('.glide-label');
+  label.textContent = res.firstDay && res.lastDay ? `${fmtShort(res.firstDay)}–${fmtShort(res.lastDay)}` : 'no dates set';
+  const track = card.querySelector('.glide-track');
+  const {min,max} = overallRange();
+  if(res.firstDay && res.lastDay){
+    const total = Math.max(dayDiff(min,max),1);
+    const leftPct = (dayDiff(min,res.firstDay)/total)*100;
+    const widthPct = Math.max((dayDiff(res.firstDay,res.lastDay)/total)*100, 1.2);
+    track.innerHTML = `<div class="glide-fill ${res.type==='Equipment'?'equipment':''}" style="left:${leftPct}%;width:${widthPct}%"></div>`;
+  } else track.innerHTML='';
+
+  let remDiv = card.querySelector('.reminder');
+  const rem = needsBackfillReminder(res);
+  if(rem){
+    if(!remDiv){
+      remDiv = document.createElement('div');
+      remDiv.className = 'reminder';
+      card.querySelector('.glide').after(remDiv);
+    }
+    remDiv.innerHTML = '⚠ ' + rem;
+  } else if(remDiv){ remDiv.remove(); }
+
+  const nameSpan = card.querySelector('.res-head .name');
+  nameSpan.textContent = res.name || 'Unnamed resource';
+  const idSpan = card.querySelector('.res-head .id');
+  idSpan.textContent = res.resId || '—';
+}
+
+/* ---------- Boot ---------- */
+(async function(){
+  initGoogleAuth();
+  await loadData();
+  render();
+})();
+</script>
